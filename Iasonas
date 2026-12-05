@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NZ Beauty Room | Aesthetic & Cosmetology</title>
+<meta name="description" content="NZ Beauty Room - Ινστιτούτο ομορφιάς στο Καπανδρίτι. Θεραπείες προσώπου, μασάζ, φρύδια, βλεφαρίδες, αποτρίχωση.">
+<style>
+:root{--cream:#faf5ec;--gold:#b8924a;--gold-d:#8f6d2e;--ink:#3a3128;--soft:#efe5d3}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Georgia,'Times New Roman',serif;background:var(--cream);color:var(--ink);line-height:1.6}
+header{text-align:center;padding:56px 20px 40px;background:linear-gradient(180deg,var(--soft),var(--cream))}
+header h1{font-size:2.2rem;letter-spacing:.12em;color:var(--gold-d);font-weight:normal}
+header p{margin-top:6px;letter-spacing:.25em;text-transform:uppercase;font-size:.8rem;color:var(--gold)}
+.btn{display:inline-block;margin-top:22px;padding:13px 28px;background:var(--gold);color:#fff;text-decoration:none;border-radius:30px;font-family:Arial,sans-serif;font-size:.95rem;letter-spacing:.05em}
+nav{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;padding:14px;background:#fff;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--soft);font-family:Arial,sans-serif;font-size:.85rem}
+nav a{color:var(--ink);text-decoration:none}
+section{max-width:760px;margin:0 auto;padding:44px 20px}
+h2{text-align:center;color:var(--gold-d);font-weight:normal;font-size:1.5rem;margin-bottom:24px;letter-spacing:.08em}
+.cat{margin-bottom:26px}
+.cat h3{color:var(--gold);font-weight:normal;border-bottom:1px solid var(--soft);padding-bottom:6px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dotted #e2d6bf}
+.row b{font-weight:normal;color:var(--gold-d);white-space:nowrap}
+.news{background:#fff;border-left:3px solid var(--gold);padding:12px 16px;margin-bottom:12px;border-radius:4px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.gallery img,.ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:var(--soft)}
+.info{text-align:center;font-family:Arial,sans-serif}
+.info p{margin:6px 0}
+.info a{color:var(--gold-d)}
+footer{text-align:center;padding:28px;font-family:Arial,sans-serif;font-size:.8rem;color:#8a7d6a;background:var(--soft)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="name">NZ Beauty Room</h1>
+  <p id="tagline">Aesthetic & Cosmetology</p>
+  <a class="btn" id="bookBtn" href="tel:2295054928">Κλείστε ραντεβού</a>
+</header>
+
+<nav>
+  <a href="#prices">Τιμές</a>
+  <a href="#news">Νέα</a>
+  <a href="#gallery">Ο χώρος μας</a>
+  <a href="#contact">Επικοινωνία</a>
+</nav>
+
+<section id="prices">
+  <h2>Υπηρεσίες & Τιμές</h2>
+  <div id="pricesList"></div>
+</section>
+
+<section id="news">
+  <h2>Νέα & Προσφορές</h2>
+  <div id="newsList"></div>
+</section>
+
+<section id="gallery">
+  <h2>Ο χώρος μας</h2>
+  <div class="gallery" id="galleryList"></div>
+</section>
+
+<section id="contact">
+  <h2>Επικοινωνία</h2>
+  <div class="info">
+    <p id="address"></p>
+    <p>Τηλέφωνο: <a id="phoneLink" href="#"></a></p>
+    <p>Instagram: <a id="igLink" href="#" target="_blank" rel="noopener"></a></p>
+    <p id="hours"></p>
+  </div>
+</section>
+
+<footer>© NZ Beauty Room</footer>
+
+<script>
+/* Δεδομένα προεπισκόπησης. Στην τελική έκδοση φορτώνονται από το data.json */
+var DEFAULT_DATA = {
+  name: "NZ Beauty Room",
+  tagline: "Aesthetic & Cosmetology",
+  phone: "2295054928",
+  instagram: "_nz_beautyroom",
+  address: "Γεωργίου Καραϊσκάκη 14, Καπανδρίτι",
+  hours: "Δευτέρα - Παρασκευή: 10:00 - 20:00 (προσωρινό ωράριο)",
+  categories: [
+    { title: "Θεραπείες προσώπου", items: [
+      { name: "Mesotherapy Filler effect", price: "80€" },
+      { name: "Mesotherapy PDRN exosomes", price: "80€" },
+      { name: "Πακέτο 3 συνεδριών", price: "220€" }
+    ]},
+    { title: "Μασάζ", items: [] },
+    { title: "Φρύδια & Βλεφαρίδες", items: [] },
+    { title: "Αποτρίχωση", items: [] }
+  ],
+  news: [],
+  photos: []
+};
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+function render(d){
+  document.getElementById('name').textContent = d.name;
+  document.getElementById('tagline').textContent = d.tagline;
+  document.getElementById('address').textContent = d.address;
+  document.getElementById('hours').textContent = d.hours;
+
+  var p = document.getElementById('phoneLink');
+  p.textContent = d.phone; p.href = 'tel:' + d.phone;
+  document.getElementById('bookBtn').href = 'tel:' + d.phone;
+
+  var ig = document.getElementById('igLink');
+  ig.textContent = '@' + d.instagram;
+  ig.href = 'https://instagram.com/' + d.instagram;
+
+  var html = '';
+  d.categories.forEach(function(c){
+    html += '<div class="cat"><h3>' + esc(c.title) + '</h3>';
+    if(!c.items.length){ html += '<div class="row"><span>Σύντομα διαθέσιμο</span></div>'; }
+    c.items.forEach(function(i){
+      html += '<div class="row"><span>' + esc(i.name) + '</span><b>' + esc(i.price) + '</b></div>';
+    });
+    html += '</div>';
+  });
+  document.getElementById('pricesList').innerHTML = html;
+
+  var n = '';
+  if(!d.news.length){ n = '<p style="text-align:center">Δεν υπάρχουν νέα αυτή τη στιγμή.</p>'; }
+  d.news.forEach(function(x){
+    n += '<div class="news"><b>' + esc(x.title) + '</b><br>' + esc(x.text) + '</div>';
+  });
+  document.getElementById('newsList').innerHTML = n;
+
+  var g = '';
+  if(!d.photos.length){ for(var k=0;k<6;k++){ g += '<div class="ph"></div>'; } }
+  d.photos.forEach(function(src){ g += '<img src="' + esc(src) + '" alt="NZ Beauty Room" loading="lazy">'; });
+  document.getElementById('galleryList').innerHTML = g;
+}
+
+/* Προσπάθεια φόρτωσης data.json. Αν δεν υπάρχει, χρησιμοποιούνται τα προσωρινά δεδομένα */
+fetch('data.json?v=' + Date.now())
+  .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+  .then(render)
+  .catch(function(){ render(DEFAULT_DATA); });
+</script>
+</body>
+</html>
